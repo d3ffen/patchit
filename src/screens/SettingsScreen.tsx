@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { currentVersion } from '@/native/updater';
 import { clearHttpCache, clearSnapshot, estimateUsage } from '@/registry/cache';
 import {
   PRESET_SEEDS,
@@ -55,6 +56,11 @@ export function SettingsScreen() {
   const [sheetsOpen, setSheetsOpen] = useState(false);
   const [confirmWipe, setConfirmWipe] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
+  const [appVersion, setAppVersion] = useState('');
+
+  useEffect(() => {
+    void currentVersion().then(setAppVersion);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -334,7 +340,10 @@ export function SettingsScreen() {
           anything itself — Morphe does that, with you watching.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Badge tone="neutral">PatchIt v1.0.0</Badge>
+          {/* currentVersion() returns 0.0.0 when the version cannot be read. */}
+          {appVersion && appVersion !== '0.0.0' && (
+            <Badge tone="neutral">PatchIt v{appVersion}</Badge>
+          )}
           <Badge tone="neutral">Capacitor {`7`}</Badge>
           <Badge tone="neutral">Material You 3</Badge>
         </div>
