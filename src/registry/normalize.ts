@@ -291,13 +291,14 @@ export function normalizeCompatibilityPool(pool: unknown[]): ParseResult<Compati
     if (!('packageName' in entry)) {
       const flat: NormalizedCompatibility[] = [];
       for (const [packageName, versions] of Object.entries(entry)) {
-        if (!packageName.includes('.') || !Array.isArray(versions)) continue;
+        // A null version list means "any version", as in patches-list.json.
+        if (!packageName.includes('.') || (versions !== null && !Array.isArray(versions))) continue;
         flat.push({
           packageName,
           name: null,
           description: null,
           signatures: null,
-          targets: (versions as unknown[])
+          targets: ((versions ?? []) as unknown[])
             .map((v) => (typeof v === 'string' ? v : null))
             .filter((v): v is string => v !== null)
             .map((version) => ({
